@@ -63,17 +63,61 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
-      - name: Caché de la base de vulnerabilidades (evita descargarla completa cada semana)
-        uses: actions/cache@v5
+      # La base de la NVD se restaura y se guarda en pasos separados: así solo
+      # se guarda cuando la descarga terminó completa. Una descarga cortada a la
+      # mitad (la NVD respondió 503 el 16 y el 23 de noviembre de 2026) no
+      # reemplaza a la última base buena.
+      - name: Restaurar la base de vulnerabilidades guardada
+        id: cache-nvd
+        uses: actions/cache/restore@v5
         with:
           path: ~/.m2/repository/org/owasp/dependency-check-data
           key: nvd-${{ github.run_id }}
           restore-keys: nvd-
 
-      - name: Auditar dependencias Maven
+      - name: Actualizar la base de vulnerabilidades (NVD)
+        id: nvd
         working-directory: servicios/pagos
         env:
           # Llave gratuita de la NVD (nvd.nist.gov); sin ella la descarga es muy lenta
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          ./mvnw -B org.owasp:dependency-check-maven:13.0.0:check -DfailBuildOnCVSS=7             -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
+          # La NVD tiene caídas temporales: tres intentos separados por 10 minutos
+          # y un ritmo más lento entre peticiones para no saturarla.
+          for intento in 1 2 3; do
+            if ./mvnw -B org.owasp:dependency-check-maven:13.0.0:update-only \
+                 -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+                 -DnvdApiDelay=6000 -DnvdMaxRetryCount=20; then
+              echo "actualizada=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$intento" -lt 3 ]; then
+              echo "::warning::La NVD no respondió (intento $intento de 3); se reintenta en 10 minutos."
+              sleep 600
+            fi
+          done
+          echo "actualizada=false" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar la base de vulnerabilidades actualizada
+        if: steps.nvd.outputs.actualizada == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: nvd-${{ github.run_id }}
+
+      - name: Auditar dependencias Maven
+        working-directory: servicios/pagos
+        env:
+          ACTUALIZADA: ${{ steps.nvd.outputs.actualizada }}
+          BASE_GUARDADA: ${{ steps.cache-nvd.outputs.cache-matched-key }}
+        run: |
+          if [ "$ACTUALIZADA" != "true" ]; then
+            # Sin una base completa el análisis no encontraría nada y pasaría en
+            # verde sin haber revisado: en ese caso se detiene con error.
+            if [ -z "$BASE_GUARDADA" ]; then
+              echo "::error::La NVD no respondió en tres intentos y no hay una base completa guardada. Vuelve a ejecutar el flujo cuando la NVD esté disponible (https://nvd.nist.gov)."
+              exit 1
+            fi
+            echo "::warning::La NVD no respondió; se analiza con la base guardada ($BASE_GUARDADA). Pueden faltar vulnerabilidades publicadas desde entonces."
+          fi
+          ./mvnw -B org.owasp:dependency-check-maven:13.0.0:check -DautoUpdate=false -DfailBuildOnCVSS=7
