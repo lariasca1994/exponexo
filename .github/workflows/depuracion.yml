@@ -11,8 +11,7 @@ name: Depuración quincenal
 # Despierta cada base solo para esto, dos veces al mes. Nunca toca cuentas, reservas, entradas,
 # citas, pagos, facturas ni tickets.
 on:
-  schedule:
-    - cron: '30 16 1,16 * *' # 11:30 Bogotá
+  # Lo lanza el orquestador de horarios (Cloud Scheduler) a las 11:30, hora de Bogotá.
   workflow_dispatch:
 
 permissions:

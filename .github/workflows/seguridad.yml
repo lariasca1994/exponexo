@@ -1,8 +1,7 @@
 name: Auditoría Continua de Seguridad
 
 on:
-  schedule:
-    - cron: '30 16 * * 1' # Cada lunes 11:30 Bogotá (16:30 UTC)
+  # Lo lanza el orquestador de horarios (Cloud Scheduler) a las 11:30, hora de Bogotá.
   pull_request:
     branches: [main]
   workflow_dispatch:
