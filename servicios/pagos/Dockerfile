@@ -24,13 +24,12 @@ ENV PORT=8002 \
 
 WORKDIR /app
 
-# Non-root user
-RUN groupadd -r spring && useradd -r -g spring spring
+# Non-root user (la carpeta /app queda suya; el jar llega con su dueño en la misma capa)
+RUN groupadd -r spring && useradd -r -g spring spring && chown spring:spring /app
 
-# Copy jar from builder stage
-COPY --from=builder /build/target/*.jar app.jar
-
-RUN chown -R spring:spring /app
+# Copy jar from builder stage. --chown evita un "RUN chown -R" posterior, que duplicaba el jar en otra
+# capa (~68 MB más en Artifact Registry, cuyo cupo gratis es de 0,5 GB para todos los proyectos).
+COPY --from=builder --chown=spring:spring /build/target/*.jar app.jar
 
 USER spring
 
