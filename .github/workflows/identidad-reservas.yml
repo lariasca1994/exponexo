@@ -183,7 +183,7 @@ jobs:
           fqdn=$(az containerapp show --name exponexo-identidad-reservas \
             --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
             --query properties.configuration.ingress.fqdn --output tsv)
-          curl --fail --retry 10 --retry-delay 15 --retry-all-errors "https://$fqdn/salud"
+          curl --fail --max-time 20 --retry 10 --retry-delay 15 --retry-all-errors "https://$fqdn/salud"
 
       - name: Registrar el webhook del bot de Telegram
         # Telegram entrega aquí el «Iniciar» con el que cada persona vincula su chat desde Mi cuenta.
