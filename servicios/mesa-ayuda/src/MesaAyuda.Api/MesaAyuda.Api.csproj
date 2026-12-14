@@ -10,6 +10,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="AWSSDK.SimpleNotificationService" Version="4.0.100.22" />
     <PackageReference Include="MongoDB.Driver" Version="3.13.0" />
+    <!-- Llega por JwtBearer (IdentityModel); se fija la versión corregida de GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
