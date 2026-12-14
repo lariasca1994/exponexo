@@ -114,4 +114,4 @@ jobs:
       - name: Comprobar salud del servicio
         run: |
           url=$(gcloud run services describe exponexo-pagos --region ${{ secrets.GCP_REGION }} --format 'value(status.url)')
-          curl --fail --retry 8 --retry-delay 15 --retry-all-errors "$url/actuator/health"
+          curl --fail --max-time 20 --retry 8 --retry-delay 15 --retry-all-errors "$url/actuator/health"
