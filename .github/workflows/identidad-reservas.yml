@@ -99,21 +99,15 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Configurar descarga de GHCR privado si hay credencial
+      - name: Descargar la imagen de GHCR sin credencial
+        # La imagen de GHCR es pública. Una credencial guardada (p. ej. un token vencido) hace fallar la descarga
+        # con ImagePullUnauthorized, así que se quita si existe.
         env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          GHCR_USERNAME: ${{ github.repository_owner }}
           RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
         run: |
-          if [ -n "$GHCR_READ_TOKEN" ]; then
-            az containerapp registry set \
-              --name exponexo-identidad-reservas \
-              --resource-group "$RESOURCE_GROUP" \
-              --server ghcr.io \
-              --username "$GHCR_USERNAME" \
-              --password "$GHCR_READ_TOKEN"
-          else
-            echo "::notice::La imagen GHCR debe ser pública o la Container App debe tener credenciales de registry configuradas."
+          if az containerapp registry show --name exponexo-identidad-reservas --resource-group "$RESOURCE_GROUP" --server ghcr.io >/dev/null 2>&1; then
+            az containerapp registry remove --name exponexo-identidad-reservas --resource-group "$RESOURCE_GROUP" --server ghcr.io --output none
+            echo "::notice::Se quitó la credencial de GHCR guardada: la imagen es pública."
           fi
 
       - name: Configurar Python para las migraciones
