@@ -7,7 +7,7 @@ import httpx
 
 from avisos.correo import assert_no_sensitive_data, render_template, send_brevo_email
 from avisos.contactos import resolve_contacts
-from avisos.telegram import send_telegram_message, telegram_text
+from avisos.telegram import boton_portal, send_telegram_message, telegram_text
 
 logger = logging.getLogger("exponexo.eventos.avisos")
 logger.setLevel(logging.INFO)
@@ -142,7 +142,8 @@ def process_notification_envelope(
     # Si la base no responde se lanza: SQS reintenta el mensaje y, tras 5 intentos, va a la DLQ
     contactos = resolve_contacts(aviso.get("ids"), aviso.get("correos"), aviso.get("roles"), http_client)
     html_body, txt_body = render_template(title=aviso["titulo"], message=aviso["mensaje"], portal_link=aviso["enlace"])
-    texto_telegram = telegram_text(aviso["titulo"], aviso["mensaje"], aviso["enlace"])
+    texto_telegram = telegram_text(aviso["titulo"], aviso["mensaje"], aviso["enlace"], event_type)
+    boton = boton_portal(aviso["enlace"])
     enviados = {"correo": 0, "telegram": 0}
     for contacto in contactos:
         # Correo y Telegram por separado: si uno falla, el otro sale igual
@@ -154,7 +155,7 @@ def process_notification_envelope(
             logger.error("Correo del aviso %s no enviado: %s", event_type, type(exc).__name__)
         if contacto.get("telegram_chat_id"):
             try:
-                send_telegram_message(str(contacto["telegram_chat_id"]), texto_telegram, http_client)
+                send_telegram_message(str(contacto["telegram_chat_id"]), texto_telegram, http_client, boton)
                 enviados["telegram"] += 1
             except Exception as exc:
                 logger.error("Telegram del aviso %s no enviado: %s", event_type, type(exc).__name__)

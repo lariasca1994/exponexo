@@ -37,15 +37,28 @@ async def telegram_webhook(
     chat_id = str(chat.get("id", ""))
     match = START.match(str(message.get("text", "")).strip())
     if not match:
-        send_message(chat_id, "Hola. Para recibir tus avisos de ExpoNexo, vincula Telegram desde <b>Mi cuenta</b> en el portal.")
+        send_message(
+            chat_id,
+            "🏛️ <b>ExpoNexo</b> · <i>Avisos</i>\n\n"
+            "👋 Hola. Para recibir aquí tus avisos, vincula Telegram desde "
+            "<b>Mi cuenta → Avisos por Telegram</b> en el portal.",
+        )
         return {"ok": True}
     user = link_telegram_chat(db, match.group(1), chat_id)
     if user is None:
-        send_message(chat_id, "El enlace venció o ya se usó. Genera uno nuevo desde <b>Mi cuenta</b> en el portal.")
+        send_message(
+            chat_id,
+            "🏛️ <b>ExpoNexo</b> · <i>Avisos</i>\n\n"
+            "⌛ <b>El enlace venció o ya se usó</b>\n"
+            "Genera uno nuevo desde <b>Mi cuenta → Avisos por Telegram</b> en el portal.",
+        )
     else:
         send_message(
             chat_id,
-            f"Listo, {html.escape(user.nombre)}: tu cuenta de ExpoNexo quedó vinculada. "
-            "Aquí recibirás tus avisos de reservas, pagos, entradas, citas y soporte.",
+            "🏛️ <b>ExpoNexo</b> · <i>Avisos</i>\n\n"
+            f"✅ <b>Listo, {html.escape(user.nombre)}</b>\n"
+            "Tu cuenta quedó vinculada. Aquí recibirás tus avisos de:\n\n"
+            "🗓️ Reservas de stands\n🧾 Pagos y facturas\n🎟️ Entradas\n🤝 Citas de negocios\n🎫 Soporte\n\n"
+            "<i>Los avisos también llegan a tu correo.</i>",
         )
     return {"ok": True}
