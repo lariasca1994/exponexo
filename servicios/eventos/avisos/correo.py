@@ -60,7 +60,7 @@ def send_brevo_email(
 ) -> dict[str, Any]:
     api_key = os.getenv("BREVO_API_KEY", "").strip()
     sender_email = os.getenv("BREVO_REMITENTE_CORREO", "avisos@exponexo.co").strip() or "avisos@exponexo.co"
-    sender_name = os.getenv("BREVO_REMITENTE_NOMBRE", "ExpoNexo").strip() or "ExpoNexo"
+    sender_name = os.getenv("BREVO_REMITENTE_NOMBRE", "Plataforma de ferias y eventos").strip() or "Plataforma de ferias y eventos"
 
     payload = {
         "sender": {"name": sender_name, "email": sender_email},

@@ -41,75 +41,75 @@ def _aviso(event_type: str, data: dict[str, Any], portal_url: str) -> dict[str, 
 
     if event_type == "cuenta.creada":
         nombre = d("nombre") or "participante"
-        return {**persona, "asunto": "Te damos la bienvenida a ExpoNexo", "titulo": "Te damos la bienvenida a ExpoNexo",
-                "mensaje": f"Hola {nombre}, tu cuenta en ExpoNexo fue creada. Ya puedes explorar las ferias, reservar "
+        return {**persona, "asunto": "Te damos la bienvenida a la Plataforma de ferias y eventos", "titulo": "Te damos la bienvenida a la Plataforma de ferias y eventos",
+                "mensaje": f"Hola {nombre}, tu cuenta en la Plataforma de ferias y eventos fue creada. Ya puedes explorar las ferias, reservar "
                            "stands o adquirir entradas. Vincula tu Telegram desde Mi cuenta para recibir también ahí tus avisos.",
                 "enlace": f"{portal_url}/eventos"}
     if event_type == "cuenta.contrasena_cambiada":
-        return {**persona, "asunto": "Tu contraseña cambió · ExpoNexo", "titulo": "Tu contraseña cambió",
+        return {**persona, "asunto": "Tu contraseña cambió · Plataforma de ferias y eventos", "titulo": "Tu contraseña cambió",
                 "mensaje": "La contraseña de tu cuenta se cambió y se cerraron tus sesiones en otros dispositivos. "
                            "Si no fuiste tú, restablécela de inmediato desde «¿Olvidaste tu contraseña?».",
                 "enlace": f"{portal_url}/recuperar"}
     if event_type == "cuenta.contrasena_restablecida":
-        return {**persona, "asunto": "Contraseña restablecida · ExpoNexo", "titulo": "Restableciste tu contraseña",
+        return {**persona, "asunto": "Contraseña restablecida · Plataforma de ferias y eventos", "titulo": "Restableciste tu contraseña",
                 "mensaje": "Tu contraseña se restableció con el código enviado a tu correo y se cerraron todas tus "
                            "sesiones. Si no fuiste tú, restablécela de nuevo y revisa la seguridad de tu correo.",
                 "enlace": f"{portal_url}/ingreso"}
     if event_type == "reserva.creada":
-        return {**persona, "asunto": "Reserva temporal de stand · ExpoNexo", "titulo": "Reserva temporal de stand registrada",
+        return {**persona, "asunto": "Reserva temporal de stand · Plataforma de ferias y eventos", "titulo": "Reserva temporal de stand registrada",
                 "mensaje": f"Registramos tu reserva {d('reserva_id', 'reserva')}. Completa el pago antes de "
                            f"{d('vence_en')} para confirmar tu stand.",
                 "enlace": f"{portal_url}/reservas"}
     if event_type == "reserva.vencida":
-        return {**persona, "asunto": "Reserva vencida · ExpoNexo", "titulo": "Tu reserva temporal venció",
+        return {**persona, "asunto": "Reserva vencida · Plataforma de ferias y eventos", "titulo": "Tu reserva temporal venció",
                 "mensaje": f"La reserva {d('reserva_id', 'reserva')} venció sin pago y el stand volvió a quedar disponible.",
                 "enlace": f"{portal_url}/eventos"}
     if event_type == "reserva.pagada":
-        return {**persona, "asunto": "Stand confirmado · ExpoNexo", "titulo": "Stand confirmado en ExpoNexo",
+        return {**persona, "asunto": "Stand confirmado · Plataforma de ferias y eventos", "titulo": "Stand confirmado",
                 "mensaje": f"Tu reserva {d('reserva_id', 'reserva')} quedó pagada y confirmada. Nos vemos en el recinto.",
                 "enlace": f"{portal_url}/reservas"}
     if event_type == "pago.aprobado":
         factura = d("numero_factura", "factura")
-        return {**persona, "asunto": f"Factura {factura} · ExpoNexo", "titulo": f"Factura electrónica {factura} disponible",
+        return {**persona, "asunto": f"Factura {factura} · Plataforma de ferias y eventos", "titulo": f"Factura electrónica {factura} disponible",
                 "mensaje": f"Tu pago de la orden {d('orden_id', 'orden')} fue aprobado y se emitió la factura {factura}.",
                 "enlace": f"{portal_url}/facturas"}
     if event_type == "pago.rechazado":
-        return {**persona, "asunto": "Aviso sobre tu orden de pago · ExpoNexo", "titulo": "Tu intento de pago no se completó",
+        return {**persona, "asunto": "Aviso sobre tu orden de pago · Plataforma de ferias y eventos", "titulo": "Tu intento de pago no se completó",
                 "mensaje": f"La orden {d('orden_id', 'orden')} registró un intento rechazado "
                            f"({d('motivo') or 'transacción rechazada'}). Puedes intentarlo de nuevo desde el portal.",
                 "enlace": f"{portal_url}/facturas"}
     if event_type == "pago.reembolsado":
-        return {**persona, "asunto": "Reembolso registrado · ExpoNexo", "titulo": "Reembolso registrado",
+        return {**persona, "asunto": "Reembolso registrado · Plataforma de ferias y eventos", "titulo": "Reembolso registrado",
                 "mensaje": f"Se procesó el reembolso de la orden {d('orden_id', 'orden')}. Revisa el estado en tus facturas.",
                 "enlace": f"{portal_url}/facturas"}
     if event_type == "entrada.activada":
-        return {**persona, "asunto": "Tu entrada QR · ExpoNexo", "titulo": "Tu entrada está activa",
+        return {**persona, "asunto": "Tu entrada QR · Plataforma de ferias y eventos", "titulo": "Tu entrada está activa",
                 "mensaje": f"Tu entrada {d('entrada')} ya está activa. Ábrela en el portal para presentar tu código QR "
                            "en el ingreso.",
                 "enlace": f"{portal_url}/mis-entradas"}
     if event_type == "cita.aceptada":
         participantes = [str(p) for p in (data.get("participantes") or [])]
         return {"ids": [p for p in participantes if "@" not in p], "correos": [p for p in participantes if "@" in p],
-                "asunto": "Cita de negocios confirmada · ExpoNexo", "titulo": "Cita de negocios confirmada",
+                "asunto": "Cita de negocios confirmada · Plataforma de ferias y eventos", "titulo": "Cita de negocios confirmada",
                 "mensaje": f"Tu cita quedó programada de {d('inicio')} a {d('fin')} en la sala {d('sala')}.",
                 "enlace": f"{portal_url}/agenda"}
     if event_type == "ticket.creado":
         prioridad = d("prioridad").lower()
         urgente = prioridad in {"alta", "critica"}
         return {**persona, "roles": ["personal", "administrador"] if urgente else [],
-                "asunto": f"Ticket {d('ticket')} registrado · ExpoNexo", "titulo": f"Ticket {d('ticket')} registrado",
+                "asunto": f"Ticket {d('ticket')} registrado · Plataforma de ferias y eventos", "titulo": f"Ticket {d('ticket')} registrado",
                 "mensaje": f"Se registró el ticket {d('ticket')} con prioridad {prioridad or 'normal'} en "
                            f"{d('ubicacion') or 'el recinto'}.",
                 "enlace": f"{portal_url}/soporte/tickets"}
     if event_type == "ticket.sla_vencido":
         return {"ids": _ids(data, "usuario_id", "asignado_id"), "roles": ["administrador"],
-                "asunto": f"SLA vencido en el ticket {d('ticket')} · ExpoNexo", "titulo": "Tiempo de atención vencido",
+                "asunto": f"SLA vencido en el ticket {d('ticket')} · Plataforma de ferias y eventos", "titulo": "Tiempo de atención vencido",
                 "mensaje": f"El ticket {d('ticket')} superó su tiempo de atención y se escaló al nivel "
                            f"{d('nivel') or 'siguiente'}.",
                 "enlace": f"{portal_url}/soporte/tickets"}
     if event_type == "dispositivo.caido":
         return {"roles": ["personal", "administrador"],
-                "asunto": f"Dispositivo sin reporte: {d('dispositivo')} · ExpoNexo", "titulo": "Dispositivo sin reporte",
+                "asunto": f"Dispositivo sin reporte: {d('dispositivo')} · Plataforma de ferias y eventos", "titulo": "Dispositivo sin reporte",
                 "mensaje": f"El dispositivo {d('dispositivo')} dejó de reportar en {d('ubicacion') or 'el recinto'}; "
                            f"se abrió el ticket {d('ticket')}.",
                 "enlace": f"{portal_url}/soporte/dispositivos"}

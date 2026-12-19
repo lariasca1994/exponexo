@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     jwt_refresh_days: int = Field(default=7, validation_alias="JWT_REFRESCO_DIAS")
 
     # 4. Two-Factor Authentication (MFA)
-    mfa_issuer_name: str = Field(default="ExpoNexo", validation_alias="MFA_EMISOR_NOMBRE")
+    mfa_issuer_name: str = Field(default="Plataforma de ferias y eventos", validation_alias="MFA_EMISOR_NOMBRE")
     mfa_encryption_key: str = Field(default="", validation_alias="MFA_CLAVE_CIFRADO")
     mfa_pass_minutes: int = Field(default=5, validation_alias="MFA_PASE_MINUTOS")
     mfa_email_code_minutes: int = Field(default=10, validation_alias="MFA_CODIGO_CORREO_MINUTOS")
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
 
     # 5. Passkeys (WebAuthn)
     webauthn_rp_id: str = Field(default="localhost", validation_alias="WEBAUTHN_RP_ID")
-    webauthn_rp_name: str = Field(default="ExpoNexo", validation_alias="WEBAUTHN_RP_NOMBRE")
+    webauthn_rp_name: str = Field(default="Plataforma de ferias y eventos", validation_alias="WEBAUTHN_RP_NOMBRE")
     webauthn_origin_url: str = Field(
         default="http://localhost:5173",
         validation_alias="WEBAUTHN_ORIGEN_URL",
@@ -76,7 +76,7 @@ class Settings(BaseSettings):
     # 6. Email (Brevo)
     brevo_api_key: str = Field(default="", validation_alias="BREVO_API_KEY")
     brevo_sender_email: str = Field(default="no-responder@exponexo.co", validation_alias="BREVO_REMITENTE_CORREO")
-    brevo_sender_name: str = Field(default="ExpoNexo", validation_alias="BREVO_REMITENTE_NOMBRE")
+    brevo_sender_name: str = Field(default="Plataforma de ferias y eventos", validation_alias="BREVO_REMITENTE_NOMBRE")
 
     # Cloudinary (Almacenamiento de imágenes: banners, planos y evidencias)
     cloudinary_cloud_name: str = Field(default="", validation_alias="CLOUDINARY_CLOUD_NAME")
