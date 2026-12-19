@@ -1,4 +1,4 @@
-{{titulo}} · ExpoNexo
+{{titulo}} · Plataforma de ferias y eventos
 
 {{mensaje}}
 
