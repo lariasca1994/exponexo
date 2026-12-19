@@ -40,7 +40,7 @@ def telegram_text(title: str, message: str, link: str, event_type: str = "") -> 
     El enlace va como botón (ver ``boton_portal``); si no es https (modo local) queda como enlace de texto.
     """
     partes = [
-        "🏛️ <b>ExpoNexo</b> · <i>Avisos</i>",
+        "🏛️ <b>Plataforma de ferias y eventos</b> · <i>Avisos</i>",
         "",
         f"{ICONOS.get(event_type, '🔔')} <b>{html.escape(title)}</b>",
         "",
@@ -49,15 +49,15 @@ def telegram_text(title: str, message: str, link: str, event_type: str = "") -> 
         f"<i>{_fecha_colombia()} · hora de Colombia</i>",
     ]
     if not link.startswith("https://"):
-        partes.append(f'<a href="{html.escape(link, quote=True)}">Abrir en ExpoNexo</a>')
+        partes.append(f'<a href="{html.escape(link, quote=True)}">Abrir en el portal</a>')
     return "\n".join(partes)
 
 
 def boton_portal(link: str) -> dict[str, Any] | None:
-    """Botón «Abrir en ExpoNexo» bajo el mensaje. Telegram solo acepta enlaces https en los botones."""
+    """Botón «Abrir en el portal» bajo el mensaje. Telegram solo acepta enlaces https en los botones."""
     if not link.startswith("https://"):
         return None
-    return {"inline_keyboard": [[{"text": "Abrir en ExpoNexo ↗", "url": link}]]}
+    return {"inline_keyboard": [[{"text": "Abrir en el portal ↗", "url": link}]]}
 
 
 def send_telegram_message(

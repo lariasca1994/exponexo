@@ -39,7 +39,7 @@ def create_app(init_local_db: bool = True) -> FastAPI:
         yield
 
     app = FastAPI(
-        title="ExpoNexo · Identidad, Reservas y Agenda",
+        title="Plataforma de ferias y eventos · Identidad, Reservas y Agenda",
         version="1.0.0",
         description="Servicio central de cuentas, MFA, WebAuthn, emisión de JWT RS256 (JWKS) y reservas.",
         lifespan=lifespan,

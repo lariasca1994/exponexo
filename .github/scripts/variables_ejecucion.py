@@ -79,7 +79,7 @@ def leer(servicio: str) -> tuple[dict[str, str], set[str]]:
     elif servicio == "mesa-ayuda":
         derivados["ASPNETCORE_ENVIRONMENT"] = "Production"
     elif servicio == "eventos":
-        derivados = {"PORTAL_URL": portal, "BREVO_REMITENTE_NOMBRE": "ExpoNexo"}
+        derivados = {"PORTAL_URL": portal, "BREVO_REMITENTE_NOMBRE": "Plataforma de ferias y eventos"}
     valores.update(derivados)
     return valores, secretas
 
