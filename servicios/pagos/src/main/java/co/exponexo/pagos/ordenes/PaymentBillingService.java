@@ -288,7 +288,7 @@ public class PaymentBillingService {
         }
 
         String cleanNit = (nitCliente != null && !nitCliente.isBlank()) ? nitCliente.trim() : "900000000-1";
-        String cleanRazon = (razonSocial != null && !razonSocial.isBlank()) ? razonSocial.trim() : "Cliente ExpoNexo";
+        String cleanRazon = (razonSocial != null && !razonSocial.isBlank()) ? razonSocial.trim() : "Cliente";
         String itemDesc = ("stand".equals(order.getOrigen()) ? "Reserva de stand · Ref " : "Entrada a evento · Ref ")
                 + order.getReferencia();
 
