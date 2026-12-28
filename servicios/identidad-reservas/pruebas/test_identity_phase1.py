@@ -156,7 +156,7 @@ def test_full_mfa_totp_flow_and_replay_protection(client: TestClient):
     assert totp_setup.status_code == 200
     setup_data = totp_setup.json()
     totp_secret = setup_data["secreto"]
-    assert setup_data["qr_datos_url"].startswith("data:image/png;base64,")
+    assert setup_data["qr_datos_url"].startswith("data:image/svg+xml;base64,")
 
     totp = pyotp.TOTP(totp_secret)
     first_code = totp.now()
