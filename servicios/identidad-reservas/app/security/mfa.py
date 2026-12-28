@@ -5,6 +5,7 @@ import time
 
 import pyotp
 import qrcode
+import qrcode.image.svg
 
 from app.config import get_settings
 
@@ -20,14 +21,14 @@ def build_totp_provisioning_uri(secret: str, email: str) -> str:
 
 
 def generate_qr_data_url(data: str) -> str:
-    qr = qrcode.QRCode(version=1, box_size=6, border=2)
+    """QR en SVG (sin Pillow: menos dependencias y superficie de ataque; se ve nítido a cualquier tamaño)."""
+    qr = qrcode.QRCode(version=1, box_size=10, border=2, image_factory=qrcode.image.svg.SvgPathFillImage)
     qr.add_data(data)
     qr.make(fit=True)
-    image = qr.make_image(fill_color="black", back_color="white")
     buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
+    qr.make_image().save(buffer)
     encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
+    return f"data:image/svg+xml;base64,{encoded}"
 
 
 def verify_totp_code(
