@@ -4,7 +4,7 @@ Los valores llegan como variables de entorno del paso (secretos y variables de G
 imprimen. Si falta alguno obligatorio, el despliegue se detiene antes de tocar la nube.
 
 Uso:
-  variables_ejecucion.py pagos <archivo.json>            -> archivo para `gcloud run deploy --env-vars-file`
+  variables_ejecucion.py pagos <app> <grupo> <imagen>               -> secretos, variables e imagen (Azure)
   variables_ejecucion.py identidad-reservas <app> <grupo> <imagen> -> secretos, variables e imagen (Azure)
   variables_ejecucion.py mesa-ayuda <app> <grupo> <imagen>         -> secretos, variables e imagen (Azure)
   variables_ejecucion.py eventos <función>                 -> variables de una función Lambda
@@ -92,10 +92,7 @@ def main() -> None:
     servicio = sys.argv[1]
     valores, secretas = leer(servicio)
 
-    if servicio == "pagos":
-        with open(sys.argv[2], "w", encoding="utf-8") as archivo:
-            json.dump(valores, archivo)
-    elif servicio in ("identidad-reservas", "mesa-ayuda"):
+    if servicio in ("pagos", "identidad-reservas", "mesa-ayuda"):
         app, grupo, imagen = sys.argv[2], sys.argv[3], sys.argv[4]
         nombre_secreto = {n: n.lower().replace("_", "-") for n in secretas}
         az("containerapp", "secret", "set", "--name", app, "--resource-group", grupo, "--secrets",
