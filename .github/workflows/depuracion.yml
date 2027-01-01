@@ -6,8 +6,7 @@ name: Depuración quincenal
 #     cachés, artefactos y ejecuciones con más de 15 días;
 #   - bases de datos: eventos de seguridad, códigos y sesiones vencidas, bandejas de salida ya
 #     publicadas y eventos ya procesados con más de 15 días; lecturas de dispositivos a 15 días;
-#   - Artifact Registry (pagos) se limpia solo con su política y los logs de Lambda vencen a los
-#     14 días.
+#   - los logs de Lambda vencen solos a los 14 días.
 # Despierta cada base solo para esto, dos veces al mes. Nunca toca cuentas, reservas, entradas,
 # citas, pagos, facturas ni tickets.
 on:
@@ -35,6 +34,13 @@ jobs:
         uses: actions/delete-package-versions@v5
         with:
           package-name: exponexo-mesa-ayuda
+          package-type: container
+          min-versions-to-keep: 5
+
+      - name: Imágenes viejas de pagos (se conservan las 5 más recientes)
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: exponexo-pagos
           package-type: container
           min-versions-to-keep: 5
 
