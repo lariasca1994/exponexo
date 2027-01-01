@@ -28,7 +28,7 @@ WORKDIR /app
 RUN groupadd -r spring && useradd -r -g spring spring && chown spring:spring /app
 
 # Copy jar from builder stage. --chown evita un "RUN chown -R" posterior, que duplicaba el jar en otra
-# capa (~68 MB más en Artifact Registry, cuyo cupo gratis es de 0,5 GB para todos los proyectos).
+# capa (~68 MB más por imagen).
 COPY --from=builder --chown=spring:spring /build/target/*.jar app.jar
 
 USER spring
