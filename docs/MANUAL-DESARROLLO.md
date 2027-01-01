@@ -45,7 +45,7 @@ Para desarrollo nativo también se requieren:
 
 - ODBC Driver 18 para SQL Server al usar SQL Server desde Identidad y Reservas.
 - Para Pagos basta Java 25: el Maven Wrapper (`mvnw`) descarga la versión de Maven del proyecto.
-- Las CLI de Azure, Google Cloud y AWS solo para operaciones de sus respectivas nubes.
+- Las CLI de Azure y AWS solo para operaciones de sus respectivas nubes.
 
 ## 3. Ejecución local
 
