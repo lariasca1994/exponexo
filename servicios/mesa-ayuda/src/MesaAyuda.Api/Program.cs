@@ -110,6 +110,15 @@ app.Use(async (ctx, next) =>
     ctx.Items["CorrelationId"] = corrId;
     ctx.Response.Headers["X-Correlacion-Id"] = corrId;
     ctx.Response.Headers["X-Correlation-Id"] = corrId;
+    // Encabezados de seguridad en todas las respuestas
+    var h = ctx.Response.Headers;
+    h["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload";
+    h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    h["X-Frame-Options"] = "DENY";
+    h["X-Content-Type-Options"] = "nosniff";
+    h["Referrer-Policy"] = "no-referrer";
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+    h["Cross-Origin-Opener-Policy"] = "same-origin";
     await next();
 });
 app.UseAuthentication();

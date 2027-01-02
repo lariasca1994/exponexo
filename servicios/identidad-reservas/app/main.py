@@ -28,6 +28,17 @@ from app.routers import (
 from app.services.outbox_publisher import publish_after_write
 
 
+ENCABEZADOS_SEGURIDAD = {
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+CSP_API = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+
 def create_app(init_local_db: bool = True) -> FastAPI:
     settings = get_settings()
 
@@ -60,6 +71,11 @@ def create_app(init_local_db: bool = True) -> FastAPI:
         request.state.correlation_id = correlation_id
         response: Response = await call_next(request)
         response.headers["X-Correlation-Id"] = correlation_id
+        # Encabezados de seguridad en todas las respuestas (la documentación interactiva necesita su CDN)
+        for nombre, valor in ENCABEZADOS_SEGURIDAD.items():
+            response.headers.setdefault(nombre, valor)
+        if not request.url.path.startswith(("/docs", "/redoc")):
+            response.headers.setdefault("Content-Security-Policy", CSP_API)
         # Una escritura exitosa pudo dejar eventos en la bandeja: se publican ya, con la base despierta
         if (
             settings.sns_events_topic_arn
